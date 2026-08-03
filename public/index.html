@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chat - Zero Download</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            max-width: 600px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            margin: 0 0 0.5rem;
+            font-size: 1.8rem;
+            color: #1a1a1a;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .subtitle {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .badge {
+            display: inline-block;
+            background: #d1fae5;
+            color: #065f46;
+            padding: 0.2rem 0.7rem;
+            border-radius: 99px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .badge-warning {
+            background: #fef3c7;
+            color: #78350f;
+        }
+        .info-box {
+            background: #eff6ff;
+            border: 1px solid #93c5fd;
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: #1e40af;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            resize: vertical;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+        .controls {
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        #askBtn {
+            background: #2563eb;
+            color: white;
+        }
+        #askBtn:hover:not(:disabled) {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37,99,235,0.3);
+        }
+        #testBtn {
+            background: #6b7280;
+            color: white;
+        }
+        #testBtn:hover:not(:disabled) {
+            background: #4b5563;
+            transform: translateY(-2px);
+        }
+        #clearBtn {
+            background: #ef4444;
+            color: white;
+        }
+        #clearBtn:hover:not(:disabled) {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        #status {
+            color: #374151;
+            font-size: 0.9rem;
+            margin: 0.5rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            min-height: 24px;
+        }
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 3px solid #e5e7eb;
+            border-top-color: #2563eb;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        #output {
+            margin-top: 1rem;
+            padding: 1.25rem;
+            background: #f8fafc;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            min-height: 80px;
+            line-height: 1.6;
+            display: none;
+        }
+        #output.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .error {
+            color: #dc2626;
+            background: #fef2f2;
+            border-color: #fca5a5;
+        }
+        .success {
+            color: #065f46;
+            background: #d1fae5;
+            border-color: #6ee7b7;
+        }
+        .data-info {
+            font-size: 0.8rem;
+            color: #6b7280;
+            background: #f3f4f6;
+            padding: 0.3rem 0.8rem;
+            border-radius: 99px;
+        }
+        .footer {
+            margin-top: 2rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #9ca3af;
+            border-top: 1px solid #e5e7eb;
+            padding-top: 1rem;
+        }
+        @media (max-width: 480px) {
+            .container { padding: 1rem; }
+            .controls { flex-direction: column; }
+            button { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>ðŸ¤– AI Chat</h1>
+    <div class="subtitle">
+        <span class="badge">âš¡ Server handles everything</span>
+        <span class="data-info">ðŸ“± ~1KB per request</span>
+        <span class="badge badge-warning">ðŸ”“ No API key needed</span>
+    </div>
+
+    <div class="info-box">
+        ðŸ’¡ Model runs on server. Your phone only sends/receives text!
+    </div>
+
+    <textarea id="input" rows="3" placeholder="Ask anything...">Write a short poem about coding</textarea>
+
+    <div class="controls">
+        <button id="askBtn">âœ¨ Generate</button>
+        <button id="testBtn">ðŸ”Œ Test</button>
+        <button id="clearBtn">ðŸ—‘ï¸ Clear</button>
+    </div>
+
+    <div id="status">Ready</div>
+    <div id="output"></div>
+
+    <div class="footer">
+        ðŸš€ Powered by Replit â€¢ Model: GPT-2 (quantized)
+    </div>
+</div>
+
+<script>
+    // DOM elements
+    const input = document.getElementById('input');
+    const askBtn = document.getElementById('askBtn');
+    const testBtn = document.getElementById('testBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const output = document.getElementById('output');
+    const status = document.getElementById('status');
+
+    // Use relative path (same server)
+    const API_URL = '/generate';
+    const HEALTH_URL = '/api/health';
+
+    // Update status
+    function setStatus(message, type = 'info') {
+        status.innerHTML = message;
+        status.style.color = type === 'error' ? '#dc2626' : 
+                            type === 'success' ? '#065f46' : '#374151';
+    }
+
+    // Test connection
+    async function testConnection() {
+        testBtn.disabled = true;
+        setStatus('<span class="spinner"></span> Testing connection...');
+
+        try {
+            const response = await fetch(HEALTH_URL, {
+                method: 'GET',
+                headers: { 'Content-Type': 'application/json' }
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                setStatus('âœ… Server connected! ' + (data.status || ''), 'success');
+            } else {
+                setStatus('âŒ Server error: ' + response.status, 'error');
+            }
+        } catch (error) {
+            setStatus('âŒ Cannot reach server: ' + error.message, 'error');
+        }
+
+        testBtn.disabled = false;
+    }
+
+    // Generate AI response
+    async function askAI() {
+        const prompt = input.value.trim() || 'Hello';
+        
+        askBtn.disabled = true;
+        output.classList.remove('show', 'error', 'success');
+        output.textContent = '';
+        setStatus('<span class="spinner"></span> Thinking...');
+
+        try {
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ prompt })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                output.textContent = data.text;
+                output.className = 'show success';
+                setStatus('âœ… Done!', 'success');
+            } else {
+                output.textContent = 'âŒ ' + (data.error || 'Unknown error');
+                output.className = 'show error';
+                setStatus('âŒ Generation failed', 'error');
+            }
+        } catch (error) {
+            output.textContent = 'âŒ Connection error: ' + error.message;
+            output.className = 'show error';
+            setStatus('âŒ Server unreachable', 'error');
+        }
+
+        askBtn.disabled = false;
+    }
+
+    // Clear output
+    function clearOutput() {
+        output.classList.remove('show', 'error', 'success');
+        output.textContent = '';
+        setStatus('Ready');
+        input.value = '';
+        input.focus();
+    }
+
+    // Event listeners
+    askBtn.addEventListener('click', askAI);
+    testBtn.addEventListener('click', testConnection);
+    clearBtn.addEventListener('click', clearOutput);
+    
+    input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            askAI();
+        }
+    });
+
+    // Auto-test on load
+    setTimeout(testConnection, 1000);
+</script>
+
+</body>
+</html>
